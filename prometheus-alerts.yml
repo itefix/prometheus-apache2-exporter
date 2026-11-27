@@ -13,14 +13,14 @@ groups:
           description: "Apache2 exporter has been down for more than 2 minutes on {{ $labels.instance }}."
           
       - alert: Apache2ExporterScrapeFailed
-        expr: up{job=~"apache2.*"} == 0
-        for: 5m
+        expr: apache2_up == 0
+        for: 2m
         labels:
           severity: critical
           component: apache2
         annotations:
-          summary: "Apache2 exporter cannot be scraped on {{ $labels.instance }}"
-          description: "Prometheus cannot scrape Apache2 metrics from {{ $labels.instance }} for more than 5 minutes."
+          summary: "Apache2 status unavailable on {{ $labels.instance }}"
+          description: "The exporter on {{ $labels.instance }} has been unable to read Apache server-status for more than 2 minutes. Apache may be down."
 
   - name: apache2_workers
     interval: 30s
@@ -34,7 +34,7 @@ groups:
           component: apache2
         annotations:
           summary: "High Apache2 worker utilization on {{ $labels.instance }}"
-          description: "Apache2 worker utilization is {{ $value | humanizePercentage }} on {{ $labels.instance }}. Consider increasing MaxRequestWorkers."
+          description: "Apache2 worker utilization is {{ $value | humanize }}% on {{ $labels.instance }}. Consider increasing MaxRequestWorkers."
           
       - alert: Apache2CriticalWorkerUtilization
         expr: |
@@ -45,7 +45,7 @@ groups:
           component: apache2
         annotations:
           summary: "Critical Apache2 worker utilization on {{ $labels.instance }}"
-          description: "Apache2 worker utilization is {{ $value | humanizePercentage }} on {{ $labels.instance }}. Server may start rejecting connections."
+          description: "Apache2 worker utilization is {{ $value | humanize }}% on {{ $labels.instance }}. Server may start rejecting connections."
           
       - alert: Apache2NoIdleWorkers
         expr: apache2_workers_idle == 0
@@ -78,7 +78,7 @@ groups:
           component: apache2
         annotations:
           summary: "High Apache2 request duration on {{ $labels.instance }}"
-          description: "Average request duration is {{ $value | humanize }}μs ({{ $value | humanize | printf \"%.2f\" | printf \"%ss\" }}) on {{ $labels.instance }}."
+          description: "Average request duration is {{ $value | printf \"%.0f\" }} microseconds (>5s) on {{ $labels.instance }}."
           
       - alert: Apache2VeryHighRequestDuration
         expr: apache2_duration_per_request_microseconds > 10000000
@@ -88,7 +88,7 @@ groups:
           component: apache2
         annotations:
           summary: "Very high Apache2 request duration on {{ $labels.instance }}"
-          description: "Average request duration is {{ $value | humanize }}μs (>10s) on {{ $labels.instance }}. Application may be experiencing issues."
+          description: "Average request duration is {{ $value | printf \"%.0f\" }} microseconds (>10s) on {{ $labels.instance }}. Application may be experiencing issues."
           
       - alert: Apache2HighCPULoad
         expr: apache2_cpu_load > 80
@@ -232,7 +232,7 @@ groups:
           component: apache2
         annotations:
           summary: "High TLS session cache usage on {{ $labels.instance }}"
-          description: "TLS session cache usage is {{ $value | humanizePercentage }} on {{ $labels.instance }}. Consider increasing cache size."
+          description: "TLS session cache usage is {{ $value | humanize }}% on {{ $labels.instance }}. Consider increasing cache size."
           
       - alert: Apache2TLSCacheFull
         expr: apache2_tls_session_cache_index_usage_percent >= 100

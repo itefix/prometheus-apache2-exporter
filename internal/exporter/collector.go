@@ -5,8 +5,10 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
 	"net/url"
+	"sync"
 	"sync/atomic"
 
 	"github.com/prometheus/client_golang/prometheus"
@@ -37,8 +39,8 @@ var numericMetrics = []metricDefinition{
 	{"cpu_system_seconds_total", "Parent server CPU system time in seconds.", prometheus.CounterValue, "CPUSystem", 1},
 	{"cpu_children_user_seconds_total", "Child server CPU user time in seconds.", prometheus.CounterValue, "CPUChildrenUser", 1},
 	{"cpu_children_system_seconds_total", "Child server CPU system time in seconds.", prometheus.CounterValue, "CPUChildrenSystem", 1},
-	{"total_duration_microseconds", "Cumulative duration of all requests in microseconds.", prometheus.CounterValue, "Total Duration", 1},
-	{"duration_per_request_microseconds", "Average request duration in microseconds.", prometheus.GaugeValue, "DurationPerReq", 1},
+	{"total_duration_microseconds", "Cumulative duration of all requests in microseconds.", prometheus.CounterValue, "Total Duration", 1000},
+	{"duration_per_request_microseconds", "Average request duration in microseconds.", prometheus.GaugeValue, "DurationPerReq", 1000},
 	{"workers_busy", "Number of busy Apache workers.", prometheus.GaugeValue, "BusyWorkers", 1},
 	{"workers_idle", "Number of idle Apache workers.", prometheus.GaugeValue, "IdleWorkers", 1},
 	{"connections_total", "Total Apache connections.", prometheus.GaugeValue, "ConnsTotal", 1},
@@ -91,6 +93,9 @@ type Collector struct {
 	scrapes     atomic.Uint64
 	errors      atomic.Uint64
 	lastError   atomic.Uint64
+
+	// loggedFields holds the status fields already reported as invalid.
+	loggedFields sync.Map
 }
 
 func NewCollector(client *http.Client, endpoint, username, password string) (*Collector, error) {
@@ -123,7 +128,7 @@ func NewCollector(client *http.Client, endpoint, username, password string) (*Co
 	c.descriptors["load_percentage"] = prometheus.NewDesc("apache2_load_percentage", "Apache worker utilization percentage.", nil, nil)
 	c.descriptors["version_info"] = prometheus.NewDesc("apache2_version_info", "Apache server version information.", []string{"version"}, nil)
 	c.descriptors["info"] = prometheus.NewDesc("apache2_info", "Apache server information.", []string{"version"}, nil)
-	c.descriptors["uptime_formatted"] = prometheus.NewDesc("apache2_uptime_formatted", "Human-readable Apache server uptime.", []string{"formatted"}, nil)
+	c.descriptors["uptime_formatted"] = prometheus.NewDesc("apache2_uptime_formatted", "Deprecated: Apache server uptime in seconds. Use apache2_uptime_seconds_total.", nil, nil)
 	c.descriptors["tls_session_cache_info"] = prometheus.NewDesc("apache2_tls_session_cache_info", "TLS session cache configuration information.", []string{"type"}, nil)
 	c.descriptors["scrapes_total"] = prometheus.NewDesc("apache2_exporter_scrapes_total", "Total number of Apache status scrapes.", nil, nil)
 	c.descriptors["scrape_errors_total"] = prometheus.NewDesc("apache2_exporter_scrape_errors_total", "Total number of failed Apache status scrapes.", nil, nil)
@@ -141,6 +146,7 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric) {
 	c.scrapes.Add(1)
 	values, labels, err := c.scrape(context.Background())
 	if err != nil {
+		log.Printf("Apache status scrape failed: %v", err)
 		c.errors.Add(1)
 		c.lastError.Store(1)
 		c.emit(ch, "up", prometheus.GaugeValue, 0)
@@ -161,8 +167,8 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric) {
 			c.emit(ch, "version_info", prometheus.GaugeValue, 1, labels.version)
 			c.emit(ch, "info", prometheus.GaugeValue, 1, labels.version)
 		}
-		if labels.formattedUptime != "" {
-			c.emit(ch, "uptime_formatted", prometheus.GaugeValue, 1, labels.formattedUptime)
+		if uptime, exists := values["uptime_seconds_total"]; exists {
+			c.emit(ch, "uptime_formatted", prometheus.GaugeValue, uptime)
 		}
 		if labels.cacheType != "" {
 			c.emit(ch, "tls_session_cache_info", prometheus.GaugeValue, 1, labels.cacheType)
@@ -174,12 +180,11 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric) {
 }
 
 type extraLabels struct {
-	workerStates    map[string]float64
-	workersTotal    *float64
-	loadPercentage  *float64
-	version         string
-	formattedUptime string
-	cacheType       string
+	workerStates   map[string]float64
+	workersTotal   *float64
+	loadPercentage *float64
+	version        string
+	cacheType      string
 }
 
 func (c *Collector) Check(ctx context.Context) error {
@@ -190,7 +195,7 @@ func (c *Collector) Check(ctx context.Context) error {
 func (c *Collector) scrape(ctx context.Context) (map[string]float64, extraLabels, error) {
 	request, err := http.NewRequestWithContext(ctx, http.MethodGet, c.endpoint.String(), nil)
 	if err != nil {
-		return nil, extraLabels{}, fmt.Errorf("create Apache status request")
+		return nil, extraLabels{}, fmt.Errorf("create Apache status request: %w", err)
 	}
 	if c.username != "" {
 		request.SetBasicAuth(c.username, c.password)
@@ -198,7 +203,7 @@ func (c *Collector) scrape(ctx context.Context) (map[string]float64, extraLabels
 
 	response, err := c.client.Do(request)
 	if err != nil {
-		return nil, extraLabels{}, fmt.Errorf("request Apache status")
+		return nil, extraLabels{}, fmt.Errorf("request Apache status: %w", err)
 	}
 	defer response.Body.Close()
 	if response.StatusCode < http.StatusOK || response.StatusCode >= http.StatusMultipleChoices {
@@ -207,7 +212,7 @@ func (c *Collector) scrape(ctx context.Context) (map[string]float64, extraLabels
 
 	body, err := io.ReadAll(io.LimitReader(response.Body, maxStatusResponseBytes+1))
 	if err != nil {
-		return nil, extraLabels{}, fmt.Errorf("read Apache status response")
+		return nil, extraLabels{}, fmt.Errorf("read Apache status response: %w", err)
 	}
 	if len(body) > maxStatusResponseBytes {
 		return nil, extraLabels{}, fmt.Errorf("Apache status response exceeds size limit")
@@ -227,7 +232,11 @@ func (c *Collector) scrape(ctx context.Context) (map[string]float64, extraLabels
 		}
 		value, exists, err := parsed.number(source)
 		if err != nil {
-			return nil, extraLabels{}, err
+			// Omit only this metric, and report each bad field once.
+			if _, logged := c.loggedFields.LoadOrStore(source, true); !logged {
+				log.Printf("skipping Apache status field: %v", err)
+			}
+			continue
 		}
 		if exists {
 			values[definition.name] = value * definition.scale
@@ -261,7 +270,6 @@ func (c *Collector) scrape(ctx context.Context) (map[string]float64, extraLabels
 		labels.loadPercentage = &load
 	}
 	labels.version = parsed["ServerVersion"]
-	labels.formattedUptime = parsed["ServerUptime"]
 	labels.cacheType = parsed["CacheType"]
 	return values, labels, nil
 }

@@ -8,7 +8,7 @@ This file contains comprehensive Prometheus alert rules for monitoring Apache2 s
 Monitor the basic availability and reachability of Apache2 servers.
 
 - **Apache2Down**: Triggers when the exporter cannot be reached (critical)
-- **Apache2ExporterScrapeFailed**: Triggers when Prometheus cannot scrape metrics (critical)
+- **Apache2ExporterScrapeFailed**: Triggers when the exporter cannot read Apache server-status (`apache2_up == 0`) for 2 minutes (critical)
 
 ### 2. **apache2_workers** - Worker Management
 Monitor Apache2 worker pool utilization and capacity.
@@ -102,7 +102,7 @@ sudo systemctl reload prometheus
 # Or send SIGHUP
 sudo killall -HUP prometheus
 
-# Or use the API
+# Or use the API (requires Prometheus to run with --web.enable-lifecycle)
 curl -X POST http://localhost:9090/-/reload
 ```
 
@@ -241,7 +241,7 @@ curl http://localhost:9090/api/v1/alerts | jq '.data.alerts[] | select(.state ==
 
 Send a test alert:
 ```bash
-curl -XPOST http://localhost:9093/api/v1/alerts -d '[{
+curl -XPOST http://localhost:9093/api/v2/alerts -H 'Content-Type: application/json' -d '[{
   "labels": {
     "alertname": "TestAlert",
     "severity": "warning"
@@ -304,13 +304,7 @@ Then use these in your alerts:
 
 ### Missing Metrics
 
-Some metrics (like TLS cache) may not be available if certain Apache modules aren't enabled. Disable those alerts or add conditions:
-
-```yaml
-expr: |
-  apache2_tls_session_cache_index_usage_percent > 90
-  or on() vector(0)  # Returns 0 if metric doesn't exist
-```
+Some metrics, such as the TLS session cache metrics, are only available if Apache reports them (for example, with `mod_ssl` and a session cache enabled). Alerts on missing metrics do not fire, so no change to the rules is needed.
 
 ## Support
 

@@ -41,9 +41,10 @@ func (s status) number(key string) (float64, bool, error) {
 	if !exists {
 		return 0, false, nil
 	}
-	value, err := strconv.ParseFloat(raw, 64)
+	// mod_ssl appends "%" to its session cache usage values.
+	value, err := strconv.ParseFloat(strings.TrimSuffix(raw, "%"), 64)
 	if err != nil || math.IsNaN(value) || math.IsInf(value, 0) {
-		return 0, false, fmt.Errorf("invalid numeric value for %q", key)
+		return 0, false, fmt.Errorf("invalid numeric value %q for %q", raw, key)
 	}
 	return value, true, nil
 }

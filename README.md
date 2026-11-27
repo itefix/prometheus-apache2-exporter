@@ -13,14 +13,14 @@ A Go-based Prometheus exporter for Apache HTTP Server `mod_status`. It serves Ap
 
 ## Requirements
 
-- Go 1.22 or later to build.
+- Go 1.26 or later to build. Older Go releases (1.21 and up) download a suitable toolchain automatically unless `GOTOOLCHAIN=local` is set.
 - Apache HTTP Server with `mod_status` enabled.
 - Prometheus to scrape the exporter.
 
 ## Build and run
 
 ```sh
-git clone https://github.com/itefixnet/prometheus-apache2-exporter.git
+git clone https://github.com/tevkar/prometheus-apache2-exporter.git
 cd prometheus-apache2-exporter
 make build
 ./prometheus-apache2-exporter
@@ -93,9 +93,9 @@ The exporter retains the established metric names consumed by the dashboard and 
 - Workers and connections: `apache2_workers_busy`, `apache2_workers_idle`, `apache2_workers_total`, `apache2_load_percentage`, `apache2_worker_state_count`, and `apache2_connections_*`.
 - CPU and host load: `apache2_cpu_*`, `apache2_cpu_load`, and `apache2_load_{1,5,15}`.
 - TLS session cache: `apache2_tls_session_cache_*`.
-- Server information: `apache2_info`, `apache2_version_info`, `apache2_uptime_formatted`, and `apache2_uptime_seconds_total`.
+- Server information: `apache2_info`, `apache2_version_info`, and `apache2_uptime_seconds_total`. `apache2_uptime_formatted` is deprecated: it repeats the uptime in seconds and will be kept only for compatibility.
 
-Optional metrics are emitted when the corresponding field is present in Apache's response. Total kBytes are converted to bytes; request-duration metrics remain in microseconds, matching the existing alert thresholds.
+Optional metrics are emitted when the corresponding field is present in Apache's response. A field with an invalid value is skipped and logged once; failed scrapes are logged with their cause. Total kBytes are converted to bytes, and request durations are converted from the milliseconds Apache reports to microseconds.
 
 | Path | Behavior |
 | --- | --- |

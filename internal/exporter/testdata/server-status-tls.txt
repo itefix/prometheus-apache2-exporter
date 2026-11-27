@@ -1,0 +1,53 @@
+127.0.0.1
+ServerVersion: Apache/2.4.69 (Unix) OpenSSL/3.5.7
+ServerMPM: event
+Server Built: Oct  6 2026 01:17:53
+CurrentTime: Friday, 27-Nov-2026 14:17:33 UTC
+RestartTime: Friday, 27-Nov-2026 14:17:30 UTC
+ParentServerConfigGeneration: 1
+ParentServerMPMGeneration: 0
+ServerUptimeSeconds: 2
+ServerUptime: 2 seconds
+Load1: 1.26
+Load5: 1.51
+Load15: 1.33
+Total Accesses: 2
+Total kBytes: 1
+Total Duration: 2004
+CPUUser: .01
+CPUSystem: .03
+CPUChildrenUser: 0
+CPUChildrenSystem: 0
+CPULoad: 2
+Uptime: 2
+ReqPerSec: 1
+BytesPerSec: 512
+BytesPerReq: 512
+DurationPerReq: 1002
+BusyWorkers: 1
+GracefulWorkers: 0
+IdleWorkers: 99
+Processes: 4
+Stopping: 0
+ConnsTotal: 0
+ConnsAsyncWaitIO: 0
+ConnsAsyncWriting: 0
+ConnsAsyncKeepAlive: 0
+ConnsAsyncClosing: 0
+Scoreboard: __________________________________________________W_________________________________________________............................................................................................................................................................................................................................................................................................................
+TLSSessionCacheStatus
+CacheType: SHMCB
+CacheSharedMemory: 512000
+CacheCurrentEntries: 0
+CacheSubcaches: 32
+CacheIndexesPerSubcaches: 88
+CacheIndexUsage: 0%
+CacheUsage: 0%
+CacheStoreCount: 0
+CacheReplaceCount: 0
+CacheExpireCount: 0
+CacheDiscardCount: 0
+CacheRetrieveHitCount: 0
+CacheRetrieveMissCount: 0
+CacheRemoveHitCount: 0
+CacheRemoveMissCount: 0

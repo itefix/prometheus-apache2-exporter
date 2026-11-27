@@ -17,9 +17,10 @@ import (
 	"time"
 
 	"github.com/prometheus/client_golang/prometheus"
+	"github.com/prometheus/client_golang/prometheus/collectors"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 
-	"github.com/itefixnet/prometheus-apache2-exporter/internal/exporter"
+	"github.com/tevkar/prometheus-apache2-exporter/internal/exporter"
 )
 
 var version = "dev"
@@ -47,7 +48,7 @@ func main() {
 	}
 
 	registry := prometheus.NewRegistry()
-	registry.MustRegister(collector, prometheus.NewGoCollector(), prometheus.NewProcessCollector(prometheus.ProcessCollectorOpts{}))
+	registry.MustRegister(collector, collectors.NewGoCollector(), collectors.NewProcessCollector(collectors.ProcessCollectorOpts{}))
 	server := &http.Server{
 		Addr:              net.JoinHostPort(cfg.listenAddress, cfg.listenPort),
 		Handler:           newHandler(registry, collector),
@@ -88,6 +89,7 @@ func newHandler(registry *prometheus.Registry, collector *exporter.Collector) ht
 	mux.Handle("/metrics", promhttp.HandlerFor(registry, promhttp.HandlerOpts{}))
 	mux.HandleFunc("/health", methodHandler(http.MethodGet, func(w http.ResponseWriter, r *http.Request) {
 		if err := collector.Check(r.Context()); err != nil {
+			log.Printf("health check failed: %v", err)
 			http.Error(w, "Apache server-status unavailable", http.StatusServiceUnavailable)
 			return
 		}

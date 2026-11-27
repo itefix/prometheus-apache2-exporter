@@ -8,19 +8,27 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
-- Go implementation of the Apache2 Prometheus exporter and HTTP endpoints.
-- Exporter scrape status metrics and systemd service integration.
-- Go tests and GitHub Actions checks.
+- Prometheus exporter for Apache HTTP Server `mod_status`, written in Go, with
+  `/metrics`, `/health` and `/-/healthy` endpoints.
+- Optional HTTP Basic authentication, and HTTP or HTTPS status endpoints.
+- Exporter scrape status metrics, and logging of scrape failures and invalid
+  status fields.
+- Grafana dashboard, Prometheus alert rules, sample configuration and a systemd
+  unit.
+- Go tests, and GitHub Actions checks including a vulnerability scan.
 
-### Changed
+### Upgrading from the shell-based exporter
 
-- Replaced the Bash and socat runtime with a compiled Go binary.
-- Preserved the existing `apache2_*` metrics and corrected TLS cache alert metric references.
+- The `apache2_*` metric names are unchanged.
+- Request-duration metrics are now in microseconds, as named. They were
+  previously milliseconds, so multiply custom thresholds on them by 1000.
+- `apache2_uptime_formatted` no longer has a `formatted` label. Its value is the
+  uptime in seconds, and it is deprecated in favour of
+  `apache2_uptime_seconds_total`.
 
 ## Versioning
 
 `VERSION` is the current build version and is injected into the binary by
-`make build`. It is set to `1.0.0`, matching the version reported by the
-previous exporter. Release tags use the `v` prefix (for example, `v1.0.0`).
-When making a release, move the corresponding changes from **Unreleased** into
-a dated version section before creating the tag.
+`make build`. Release tags use the `v` prefix (for example, `v1.0.0`). When
+making a release, move the corresponding changes from **Unreleased** into a
+dated version section before creating the tag.
