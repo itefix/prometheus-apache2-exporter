@@ -6,6 +6,8 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-11-27
+
 ### Added
 
 - Prometheus exporter for Apache HTTP Server `mod_status`, written in Go, with
@@ -15,6 +17,8 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   status fields.
 - Grafana dashboard, Prometheus alert rules, sample configuration and a systemd
   unit.
+- Container images for `linux/amd64` and `linux/arm64`, published as
+  `ghcr.io/itefix/prometheus-apache2-exporter`.
 - Go tests, and GitHub Actions checks including a vulnerability scan.
 
 ### Upgrading from the shell-based exporter

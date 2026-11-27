@@ -28,6 +28,20 @@ make build
 
 By default, the exporter listens on `0.0.0.0:9117` and reads `http://localhost/server-status?auto`. Check `http://localhost:9117/metrics` and `http://localhost:9117/health`.
 
+### Docker
+
+Images for `linux/amd64` and `linux/arm64` are published to GitHub Container Registry for each release:
+
+```sh
+docker run -d --name apache2-exporter \
+  --network host --read-only --cap-drop ALL \
+  -e APACHE_STATUS_URL='http://127.0.0.1/server-status?auto' \
+  -e LISTEN_ADDRESS=127.0.0.1 \
+  ghcr.io/itefix/prometheus-apache2-exporter:1.0.0
+```
+
+Host networking lets the exporter reach a status page that only allows local requests. Set `LISTEN_ADDRESS` to an address your Prometheus server can reach. To build the image yourself, run `docker build -t prometheus-apache2-exporter .`.
+
 ### Configuration
 
 Configuration is provided through environment variables. See [apache2-exporter.conf](apache2-exporter.conf) for an example suitable for systemd.
@@ -142,6 +156,7 @@ into the binary; override it with `make build VERSION=1.2.3` when preparing a
 release build. This project follows Semantic Versioning and uses `v`-prefixed
 Git tags. Update [CHANGELOG.md](CHANGELOG.md) for each change, then move the
 released entries from **Unreleased** into a dated version section before
-tagging.
+tagging. Pushing a tag that matches `VERSION` builds and publishes the container
+image.
 
 Contributions and issues are welcome. This project is licensed under the BSD 2-Clause License; see [LICENSE](LICENSE).
