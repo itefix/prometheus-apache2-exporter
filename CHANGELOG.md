@@ -6,6 +6,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Security policy.
+
+### Changed
+
+- GitHub Actions workflows use action versions that run on Node.js 24.
+
 ### Fixed
 
 - The Grafana "Worker States Distribution" panel no longer counts each worker

@@ -159,4 +159,5 @@ released entries from **Unreleased** into a dated version section before
 tagging. Pushing a tag that matches `VERSION` builds and publishes the container
 image.
 
-Contributions and issues are welcome. This project is licensed under the BSD 2-Clause License; see [LICENSE](LICENSE).
+Contributions and issues are welcome; report security problems as described in
+[SECURITY.md](SECURITY.md). This project is licensed under the BSD 2-Clause License; see [LICENSE](LICENSE).
