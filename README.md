@@ -40,6 +40,8 @@ docker run -d --name apache2-exporter \
   ghcr.io/itefix/prometheus-apache2-exporter:1.0.0
 ```
 
+The images of the newest release are rebuilt on the first of each month to pick up Go patch releases and CA certificate updates, so the same tag can point to a newer image over time. Pull the tag again to get it.
+
 Host networking lets the exporter reach a status page that only allows local requests. Set `LISTEN_ADDRESS` to an address your Prometheus server can reach. To build the image yourself, run `docker build -t prometheus-apache2-exporter .`.
 
 ### Configuration

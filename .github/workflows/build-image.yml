@@ -1,13 +1,24 @@
 name: Build image
 
+# Images are only built from release tags (vX.Y.Z). A tag push publishes that
+# release. Scheduled and manual runs rebuild the newest release, or the tag a
+# manual run was started on, to pick up Go and CA certificate updates.
+
 on:
   push:
     tags:
       - "v[0-9]+.[0-9]+.[0-9]+"
+  schedule:
+    - cron: "0 4 1 * *" # monthly rebuild (1st, 04:00 UTC)
+  workflow_dispatch:
 
 permissions:
   contents: read
   packages: write
+
+# One publishing run at a time, so a slower, older run can't move tags backwards.
+concurrency:
+  group: build-image
 
 env:
   REGISTRY: ghcr.io
@@ -17,9 +28,32 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # all tags, to find the newest release
 
-      - name: Check that the tag matches VERSION
-        run: test "$GITHUB_REF_NAME" = "v$(cat VERSION)"
+      - name: Check out the release
+        id: release
+        run: |
+          set -euo pipefail
+          newest="$(git tag --list | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n1)"
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            tag="$GITHUB_REF_NAME"
+          else
+            tag="$newest"
+          fi
+          git checkout --quiet "refs/tags/$tag"
+          if [[ "$tag" != "v$(cat VERSION)" ]]; then
+            echo "::error::Tag $tag does not match VERSION ($(cat VERSION))."
+            exit 1
+          fi
+          # Rebuilding an older release must not move the floating tags.
+          is_newest=false
+          if [[ "$tag" == "$newest" ]]; then is_newest=true; fi
+          {
+            echo "tag=$tag"
+            echo "newest=$is_newest"
+            echo "revision=$(git rev-parse HEAD)"
+          } >> "$GITHUB_OUTPUT"
 
       - uses: docker/setup-buildx-action@v4
 
@@ -33,16 +67,21 @@ jobs:
         uses: docker/metadata-action@v6
         with:
           images: ${{ env.REGISTRY }}/${{ github.repository }}
+          flavor: latest=false
           tags: |
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
-            type=semver,pattern={{major}},enable=${{ !startsWith(github.ref_name, 'v0.') }}
-            type=raw,value=latest
+            type=semver,pattern={{version}},value=${{ steps.release.outputs.tag }}
+            type=semver,pattern={{major}}.{{minor}},value=${{ steps.release.outputs.tag }},enable=${{ steps.release.outputs.newest == 'true' }}
+            type=semver,pattern={{major}},value=${{ steps.release.outputs.tag }},enable=${{ steps.release.outputs.newest == 'true' && !startsWith(steps.release.outputs.tag, 'v0.') }}
+            type=raw,value=latest,enable=${{ steps.release.outputs.newest == 'true' }}
+          # The triggering commit differs from the release on scheduled runs.
+          labels: |
+            org.opencontainers.image.revision=${{ steps.release.outputs.revision }}
 
       - uses: docker/build-push-action@v7
         with:
-          context: .
+          context: . # the checked-out release, not the triggering commit
           platforms: linux/amd64,linux/arm64
+          pull: true
           push: true
           build-args: VERSION=${{ steps.meta.outputs.version }}
           tags: ${{ steps.meta.outputs.tags }}

@@ -9,6 +9,8 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Added
 
 - Security policy.
+- Monthly rebuild of the newest release image, which can also be started manually.
+- Weekly removal of untagged container images older than 30 days.
 
 ### Changed
 
