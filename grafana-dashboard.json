@@ -826,7 +826,7 @@
           },
           "targets": [
             {
-              "expr": "sum by (server_name, state) (apache2_worker_state_count{job=~\"$job\", instance=~\"$instance\"} or label_replace(apache2_workers_busy{job=~\"$job\", instance=~\"$instance\"}, \"state\", \"busy\", \"server_name\", \"(.*)\") or label_replace(apache2_workers_idle{job=~\"$job\", instance=~\"$instance\"}, \"state\", \"idle\", \"server_name\", \"(.*)\"))",
+              "expr": "sum by (server_name, state) (apache2_worker_state_count{job=~\"$job\", instance=~\"$instance\", state!=\"open_slot\"})",
               "interval": "",
               "legendFormat": "{{server_name}} - {{state}}",
               "refId": "A"

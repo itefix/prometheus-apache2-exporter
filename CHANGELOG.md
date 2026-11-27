@@ -6,6 +6,11 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- The Grafana "Worker States Distribution" panel no longer counts each worker
+  twice, and leaves out unused slots.
+
 ## [1.0.0] - 2026-11-27
 
 ### Added
