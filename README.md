@@ -20,7 +20,7 @@ A Go-based Prometheus exporter for Apache HTTP Server `mod_status`. It serves Ap
 ## Build and run
 
 ```sh
-git clone https://github.com/tevkar/prometheus-apache2-exporter.git
+git clone https://github.com/itefix/prometheus-apache2-exporter.git
 cd prometheus-apache2-exporter
 make build
 ./prometheus-apache2-exporter

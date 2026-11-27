@@ -1,4 +1,4 @@
-module github.com/tevkar/prometheus-apache2-exporter
+module github.com/itefix/prometheus-apache2-exporter
 
 go 1.26.0
 

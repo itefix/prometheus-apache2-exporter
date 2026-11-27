@@ -7,9 +7,10 @@ on:
 
 permissions:
   contents: read
+  packages: write
 
 env:
-  IMAGE: ghcr.io/itefix/prometheus-apache2-exporter
+  REGISTRY: ghcr.io
 
 jobs:
   build:
@@ -22,19 +23,16 @@ jobs:
 
       - uses: docker/setup-buildx-action@v3
 
-      # The image belongs to another account than this repository, so the
-      # default GITHUB_TOKEN cannot push it. GHCR_TOKEN is a classic personal
-      # access token with write:packages, owned by a member of that account.
       - uses: docker/login-action@v3
         with:
-          registry: ghcr.io
+          registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
-          password: ${{ secrets.GHCR_TOKEN }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ${{ env.IMAGE }}
+          images: ${{ env.REGISTRY }}/${{ github.repository }}
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}

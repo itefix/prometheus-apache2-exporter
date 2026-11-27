@@ -20,7 +20,7 @@ import (
 	"github.com/prometheus/client_golang/prometheus/collectors"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 
-	"github.com/tevkar/prometheus-apache2-exporter/internal/exporter"
+	"github.com/itefix/prometheus-apache2-exporter/internal/exporter"
 )
 
 var version = "dev"

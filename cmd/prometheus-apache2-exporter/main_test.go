@@ -8,7 +8,7 @@ import (
 
 	"github.com/prometheus/client_golang/prometheus"
 
-	"github.com/tevkar/prometheus-apache2-exporter/internal/exporter"
+	"github.com/itefix/prometheus-apache2-exporter/internal/exporter"
 )
 
 func TestHandlerRoutes(t *testing.T) {
