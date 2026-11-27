@@ -1,0 +1,300 @@
+groups:
+  - name: apache2_availability
+    interval: 30s
+    rules:
+      - alert: Apache2Down
+        expr: up{job=~"apache2.*"} == 0
+        for: 2m
+        labels:
+          severity: critical
+          component: apache2
+        annotations:
+          summary: "Apache2 exporter down on {{ $labels.instance }}"
+          description: "Apache2 exporter has been down for more than 2 minutes on {{ $labels.instance }}."
+          
+      - alert: Apache2ExporterScrapeFailed
+        expr: up{job=~"apache2.*"} == 0
+        for: 5m
+        labels:
+          severity: critical
+          component: apache2
+        annotations:
+          summary: "Apache2 exporter cannot be scraped on {{ $labels.instance }}"
+          description: "Prometheus cannot scrape Apache2 metrics from {{ $labels.instance }} for more than 5 minutes."
+
+  - name: apache2_workers
+    interval: 30s
+    rules:
+      - alert: Apache2HighWorkerUtilization
+        expr: |
+          (apache2_workers_busy / (apache2_workers_busy + apache2_workers_idle)) * 100 > 80
+        for: 5m
+        labels:
+          severity: warning
+          component: apache2
+        annotations:
+          summary: "High Apache2 worker utilization on {{ $labels.instance }}"
+          description: "Apache2 worker utilization is {{ $value | humanizePercentage }} on {{ $labels.instance }}. Consider increasing MaxRequestWorkers."
+          
+      - alert: Apache2CriticalWorkerUtilization
+        expr: |
+          (apache2_workers_busy / (apache2_workers_busy + apache2_workers_idle)) * 100 > 95
+        for: 2m
+        labels:
+          severity: critical
+          component: apache2
+        annotations:
+          summary: "Critical Apache2 worker utilization on {{ $labels.instance }}"
+          description: "Apache2 worker utilization is {{ $value | humanizePercentage }} on {{ $labels.instance }}. Server may start rejecting connections."
+          
+      - alert: Apache2NoIdleWorkers
+        expr: apache2_workers_idle == 0
+        for: 2m
+        labels:
+          severity: critical
+          component: apache2
+        annotations:
+          summary: "No idle Apache2 workers on {{ $labels.instance }}"
+          description: "Apache2 has no idle workers on {{ $labels.instance }}. All workers are busy and new requests will be queued or rejected."
+          
+      - alert: Apache2LowIdleWorkers
+        expr: apache2_workers_idle < 5
+        for: 5m
+        labels:
+          severity: warning
+          component: apache2
+        annotations:
+          summary: "Low idle Apache2 workers on {{ $labels.instance }}"
+          description: "Apache2 has only {{ $value }} idle workers on {{ $labels.instance }}. Consider increasing worker capacity."
+
+  - name: apache2_performance
+    interval: 30s
+    rules:
+      - alert: Apache2HighRequestDuration
+        expr: apache2_duration_per_request_microseconds > 5000000
+        for: 5m
+        labels:
+          severity: warning
+          component: apache2
+        annotations:
+          summary: "High Apache2 request duration on {{ $labels.instance }}"
+          description: "Average request duration is {{ $value | humanize }}μs ({{ $value | humanize | printf \"%.2f\" | printf \"%ss\" }}) on {{ $labels.instance }}."
+          
+      - alert: Apache2VeryHighRequestDuration
+        expr: apache2_duration_per_request_microseconds > 10000000
+        for: 2m
+        labels:
+          severity: critical
+          component: apache2
+        annotations:
+          summary: "Very high Apache2 request duration on {{ $labels.instance }}"
+          description: "Average request duration is {{ $value | humanize }}μs (>10s) on {{ $labels.instance }}. Application may be experiencing issues."
+          
+      - alert: Apache2HighCPULoad
+        expr: apache2_cpu_load > 80
+        for: 5m
+        labels:
+          severity: warning
+          component: apache2
+        annotations:
+          summary: "High CPU load on Apache2 server {{ $labels.instance }}"
+          description: "Apache2 CPU load is {{ $value }}% on {{ $labels.instance }}."
+          
+      - alert: Apache2CriticalCPULoad
+        expr: apache2_cpu_load > 95
+        for: 2m
+        labels:
+          severity: critical
+          component: apache2
+        annotations:
+          summary: "Critical CPU load on Apache2 server {{ $labels.instance }}"
+          description: "Apache2 CPU load is {{ $value }}% on {{ $labels.instance }}. Server may be overloaded."
+
+  - name: apache2_traffic
+    interval: 30s
+    rules:
+      - alert: Apache2HighRequestRate
+        expr: rate(apache2_accesses_total[5m]) > 1000
+        for: 5m
+        labels:
+          severity: warning
+          component: apache2
+        annotations:
+          summary: "High request rate on {{ $labels.instance }}"
+          description: "Apache2 is receiving {{ $value | humanize }} requests/second on {{ $labels.instance }}."
+          
+      - alert: Apache2RequestRateSpike
+        expr: |
+          rate(apache2_accesses_total[1m]) > 
+          (rate(apache2_accesses_total[1h] offset 1h) * 3)
+        for: 3m
+        labels:
+          severity: warning
+          component: apache2
+        annotations:
+          summary: "Request rate spike on {{ $labels.instance }}"
+          description: "Apache2 request rate has spiked to {{ $value | humanize }} req/s on {{ $labels.instance }}, which is 3x the historical average."
+          
+      - alert: Apache2LowRequestRate
+        expr: rate(apache2_accesses_total[5m]) < 1 and apache2_uptime_seconds_total > 300
+        for: 10m
+        labels:
+          severity: warning
+          component: apache2
+        annotations:
+          summary: "Abnormally low request rate on {{ $labels.instance }}"
+          description: "Apache2 is receiving less than 1 request/second on {{ $labels.instance }}. This may indicate an issue with upstream load balancers or DNS."
+          
+      - alert: Apache2NoRequests
+        expr: rate(apache2_accesses_total[10m]) == 0 and apache2_uptime_seconds_total > 600
+        for: 10m
+        labels:
+          severity: critical
+          component: apache2
+        annotations:
+          summary: "No requests received on {{ $labels.instance }}"
+          description: "Apache2 has received no requests for 10 minutes on {{ $labels.instance }}. Server may not be receiving traffic."
+
+  - name: apache2_connections
+    interval: 30s
+    rules:
+      - alert: Apache2HighConnectionCount
+        expr: apache2_connections_total > 500
+        for: 5m
+        labels:
+          severity: warning
+          component: apache2
+        annotations:
+          summary: "High connection count on {{ $labels.instance }}"
+          description: "Apache2 has {{ $value }} total connections on {{ $labels.instance }}."
+          
+      - alert: Apache2HighAsyncKeepAliveConnections
+        expr: apache2_connections_async_keep_alive > 200
+        for: 5m
+        labels:
+          severity: warning
+          component: apache2
+        annotations:
+          summary: "High keep-alive connections on {{ $labels.instance }}"
+          description: "Apache2 has {{ $value }} connections in keep-alive state on {{ $labels.instance }}. Consider adjusting KeepAliveTimeout."
+          
+      - alert: Apache2HighAsyncClosingConnections
+        expr: apache2_connections_async_closing > 100
+        for: 5m
+        labels:
+          severity: warning
+          component: apache2
+        annotations:
+          summary: "High number of closing connections on {{ $labels.instance }}"
+          description: "Apache2 has {{ $value }} connections in closing state on {{ $labels.instance }}. This may indicate slow clients or network issues."
+
+  - name: apache2_system
+    interval: 30s
+    rules:
+      - alert: Apache2HighSystemLoad
+        expr: apache2_load_1 > 4
+        for: 5m
+        labels:
+          severity: warning
+          component: apache2
+        annotations:
+          summary: "High system load on {{ $labels.instance }}"
+          description: "System load average (1m) is {{ $value }} on {{ $labels.instance }}."
+          
+      - alert: Apache2CriticalSystemLoad
+        expr: apache2_load_1 > 8
+        for: 2m
+        labels:
+          severity: critical
+          component: apache2
+        annotations:
+          summary: "Critical system load on {{ $labels.instance }}"
+          description: "System load average (1m) is {{ $value }} on {{ $labels.instance }}. System may be severely overloaded."
+          
+      - alert: Apache2Restarted
+        expr: apache2_uptime_seconds_total < 300
+        for: 0m
+        labels:
+          severity: info
+          component: apache2
+        annotations:
+          summary: "Apache2 recently restarted on {{ $labels.instance }}"
+          description: "Apache2 has been up for only {{ $value }} seconds on {{ $labels.instance }}."
+
+  - name: apache2_tls
+    interval: 30s
+    rules:
+      - alert: Apache2TLSCacheHighUsage
+        expr: apache2_tls_session_cache_index_usage_percent > 90
+        for: 5m
+        labels:
+          severity: warning
+          component: apache2
+        annotations:
+          summary: "High TLS session cache usage on {{ $labels.instance }}"
+          description: "TLS session cache usage is {{ $value | humanizePercentage }} on {{ $labels.instance }}. Consider increasing cache size."
+          
+      - alert: Apache2TLSCacheFull
+        expr: apache2_tls_session_cache_index_usage_percent >= 100
+        for: 2m
+        labels:
+          severity: critical
+          component: apache2
+        annotations:
+          summary: "TLS session cache full on {{ $labels.instance }}"
+          description: "TLS session cache is full on {{ $labels.instance }}. This may impact SSL/TLS session resumption performance."
+          
+      - alert: Apache2LowTLSCacheHitRate
+        expr: |
+          rate(apache2_tls_session_cache_retrieve_hit_total[5m]) /
+          (rate(apache2_tls_session_cache_retrieve_hit_total[5m]) + rate(apache2_tls_session_cache_retrieve_miss_total[5m])) < 0.5
+        for: 10m
+        labels:
+          severity: warning
+          component: apache2
+        annotations:
+          summary: "Low TLS cache hit rate on {{ $labels.instance }}"
+          description: "TLS session cache hit rate is {{ $value | humanizePercentage }} on {{ $labels.instance }}. Consider increasing cache size or timeout."
+
+  - name: apache2_rate_anomalies
+    interval: 1m
+    rules:
+      - alert: Apache2BytesSentDropped
+        expr: |
+          rate(apache2_sent_bytes_total[5m]) < 
+          (rate(apache2_sent_bytes_total[1h] offset 1h) * 0.3) and 
+          rate(apache2_sent_bytes_total[1h] offset 1h) > 10000
+        for: 10m
+        labels:
+          severity: warning
+          component: apache2
+        annotations:
+          summary: "Significant drop in bytes sent on {{ $labels.instance }}"
+          description: "Bytes sent rate has dropped to {{ $value | humanize }}B/s on {{ $labels.instance }}, which is less than 30% of historical average."
+          
+      - alert: Apache2BytesSentSpike
+        expr: |
+          rate(apache2_sent_bytes_total[1m]) > 
+          (rate(apache2_sent_bytes_total[1h] offset 1h) * 5)
+        for: 3m
+        labels:
+          severity: warning
+          component: apache2
+        annotations:
+          summary: "Significant spike in bytes sent on {{ $labels.instance }}"
+          description: "Bytes sent rate has spiked to {{ $value | humanize }}B/s on {{ $labels.instance }}, which is 5x the historical average."
+
+  - name: apache2_health
+    interval: 30s
+    rules:
+      - alert: Apache2ScoreboardFull
+        expr: |
+          apache2_workers_busy + apache2_workers_idle > 0 and
+          apache2_workers_idle == 0
+        for: 3m
+        labels:
+          severity: critical
+          component: apache2
+        annotations:
+          summary: "Apache2 scoreboard full on {{ $labels.instance }}"
+          description: "All {{ $value }} worker slots are in use on {{ $labels.instance }}. Server cannot accept new connections."

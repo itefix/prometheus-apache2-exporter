@@ -1,0 +1,79 @@
+# Sample Prometheus Configuration for Apache2 Exporter
+# Add this to your prometheus.yml file
+
+scrape_configs:
+  # Single Apache2 instance
+  - job_name: 'apache2-exporter'
+    static_configs:
+      - targets: ['localhost:9117']
+    scrape_interval: 30s
+    metrics_path: /metrics
+    scrape_timeout: 10s
+    
+  # Multiple Apache2 instances with labels
+  - job_name: 'apache2-web-servers'
+    static_configs:
+      - targets: 
+        - 'web1.example.com:9117'
+        - 'web2.example.com:9117'
+        labels:
+          environment: 'production'
+          datacenter: 'dc1'
+          cluster: 'web-frontend'
+      - targets: 
+        - 'web3.example.com:9117'
+        - 'web4.example.com:9117'
+        labels:
+          environment: 'production'
+          datacenter: 'dc2'
+          cluster: 'web-frontend'
+      - targets: ['staging-web.example.com:9117']
+        labels:
+          environment: 'staging'
+          datacenter: 'dc1'
+          cluster: 'web-staging'
+    scrape_interval: 30s
+    metrics_path: /metrics
+    scrape_timeout: 10s
+    
+  # Apache2 with custom configuration
+  - job_name: 'apache2-custom'
+    static_configs:
+      - targets: ['custom-web.example.com:9118']
+        labels:
+          service: 'api'
+          team: 'backend'
+    scrape_interval: 15s  # More frequent for critical services
+    metrics_path: /metrics
+    scrape_timeout: 5s
+
+# Alert rules example (save as apache2-alerts.yml)
+groups:
+  - name: apache2-alerts
+    rules:
+      - alert: Apache2Down
+        expr: up{job=~"apache2.*"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Apache2 exporter is down"
+          description: "Apache2 exporter on {{ $labels.instance }} has been down for more than 1 minute."
+      
+      - alert: Apache2HighLoad
+        expr: apache2_load_percentage > 90
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Apache2 high load"
+          description: "Apache2 on {{ $labels.instance }} has load {{ $value }}% for more than 5 minutes."
+      
+      - alert: Apache2NoIdleWorkers
+        expr: apache2_workers_idle == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Apache2 has no idle workers"
+          description: "Apache2 on {{ $labels.instance }} has no idle workers available."
