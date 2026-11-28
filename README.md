@@ -2,6 +2,8 @@
 
 A Go-based Prometheus exporter for Apache HTTP Server `mod_status`. It serves Apache metrics on port `9117` by default and includes a Grafana dashboard, alert rules, and a systemd unit.
 
+![Grafana dashboard showing request rate, server load, throughput, connection status, and totals for two Apache instances](grafana-dashboard-apache2.png)
+
 ## Features
 
 - Scrapes Apache's `/server-status?auto` endpoint on each Prometheus scrape.
@@ -99,7 +101,7 @@ scrape_configs:
     scrape_interval: 30s
 ```
 
-The supplied [prometheus-alerts.yml](prometheus-alerts.yml) contains alert rules, and [grafana-dashboard.json](grafana-dashboard.json) is a ready-to-import dashboard. The dashboard image is [grafana-dashboard-apache2.png](grafana-dashboard-apache2.png).
+The supplied [prometheus-alerts.yml](prometheus-alerts.yml) contains alert rules, and [grafana-dashboard.json](grafana-dashboard.json) is a ready-to-import dashboard.
 
 ## Metrics and endpoints
 
