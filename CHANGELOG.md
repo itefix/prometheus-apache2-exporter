@@ -14,6 +14,8 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- The container image is now the only supported way to run the exporter. The
+  systemd unit and environment file are removed.
 - GitHub Actions workflows use action versions that run on Node.js 24.
 
 ### Fixed

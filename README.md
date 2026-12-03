@@ -1,6 +1,6 @@
 # Apache2 Prometheus Exporter
 
-A Go-based Prometheus exporter for Apache HTTP Server `mod_status`. It serves Apache metrics on port `9117` by default and includes a Grafana dashboard, alert rules, and a systemd unit.
+A Go-based Prometheus exporter for Apache HTTP Server `mod_status`. It serves Apache metrics on port `9117` by default and includes a Grafana dashboard and alert rules. It is distributed as a container image.
 
 ![Grafana dashboard showing request rate, server load, throughput, connection status, and totals for two Apache instances](grafana-dashboard-apache2.png)
 
@@ -11,36 +11,27 @@ A Go-based Prometheus exporter for Apache HTTP Server `mod_status`. It serves Ap
 - Provides `/metrics`, `/health`, and `/-/healthy` endpoints.
 - Reports upstream scrape failures as `apache2_up 0` and exporter error metrics.
 - Supports HTTP Basic authentication and HTTP or HTTPS status endpoints.
-- Uses only Go at runtime; no shell, `curl`, or `socat` dependency.
+- Runs as a minimal, non-root container image with no shell or other runtime dependencies.
 
 ## Requirements
 
-- Go 1.26 or later to build. Older Go releases (1.21 and up) download a suitable toolchain automatically unless `GOTOOLCHAIN=local` is set.
+- Docker (or another container runtime).
 - Apache HTTP Server with `mod_status` enabled.
 - Prometheus to scrape the exporter.
 
-## Build and run
-
-```sh
-git clone https://github.com/itefix/prometheus-apache2-exporter.git
-cd prometheus-apache2-exporter
-make build
-./prometheus-apache2-exporter
-```
-
-By default, the exporter listens on `0.0.0.0:9117` and reads `http://localhost/server-status?auto`. Check `http://localhost:9117/metrics` and `http://localhost:9117/health`.
-
-### Docker
+## Run with Docker
 
 Images for `linux/amd64` and `linux/arm64` are published to GitHub Container Registry for each release:
 
 ```sh
-docker run -d --name apache2-exporter \
+docker run -d --name apache2-exporter --restart unless-stopped \
   --network host --read-only --cap-drop ALL \
   -e APACHE_STATUS_URL='http://127.0.0.1/server-status?auto' \
   -e LISTEN_ADDRESS=127.0.0.1 \
   ghcr.io/itefix/prometheus-apache2-exporter:1.0.0
 ```
+
+Check `http://127.0.0.1:9117/metrics` and `http://127.0.0.1:9117/health`. View logs with `docker logs -f apache2-exporter`.
 
 The images of the newest release are rebuilt on the first of each month to pick up Go patch releases and CA certificate updates, so the same tag can point to a newer image over time. Pull the tag again to get it.
 
@@ -48,7 +39,7 @@ Host networking lets the exporter reach a status page that only allows local req
 
 ### Configuration
 
-Configuration is provided through environment variables. See [apache2-exporter.conf](apache2-exporter.conf) for an example suitable for systemd.
+Configuration is provided through environment variables, passed with `-e` or `--env-file`.
 
 | Variable | Default | Description |
 | --- | --- | --- |
@@ -124,33 +115,11 @@ Optional metrics are emitted when the corresponding field is present in Apache's
 
 Exporter-specific metrics include `apache2_exporter_scrapes_total`, `apache2_exporter_scrape_errors_total`, and `apache2_exporter_last_scrape_error`.
 
-## systemd installation
-
-Build the binary, then install it alongside the supplied environment file and service unit:
-
-```sh
-make build
-sudo useradd --system --no-create-home --shell /usr/sbin/nologin apache2-exporter
-sudo install -d -o root -g root /opt/apache2-exporter
-sudo install -m 0755 prometheus-apache2-exporter /opt/apache2-exporter/
-sudo install -m 0640 apache2-exporter.conf /opt/apache2-exporter/
-sudo install -m 0644 apache2-exporter.service /etc/systemd/system/
-sudo systemctl daemon-reload
-sudo systemctl enable --now apache2-exporter
-```
-
-Edit `/opt/apache2-exporter/apache2-exporter.conf` before starting the service if the default endpoint or listener needs to change. View logs with:
-
-```sh
-journalctl -u apache2-exporter -f
-```
-
 ## Development
 
 ```sh
 make test
-make build
-go vet ./...
+docker build -t prometheus-apache2-exporter .
 ```
 
 ## Versioning
