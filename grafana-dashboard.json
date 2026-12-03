@@ -1,4 +1,41 @@
 {
+  "__inputs": [
+    {
+      "name": "DS_PROMETHEUS",
+      "label": "Prometheus",
+      "description": "",
+      "type": "datasource",
+      "pluginId": "prometheus",
+      "pluginName": "Prometheus"
+    }
+  ],
+  "__elements": {},
+  "__requires": [
+    {
+      "type": "grafana",
+      "id": "grafana",
+      "name": "Grafana",
+      "version": "9.3.0"
+    },
+    {
+      "type": "datasource",
+      "id": "prometheus",
+      "name": "Prometheus",
+      "version": "1.0.0"
+    },
+    {
+      "type": "panel",
+      "id": "stat",
+      "name": "Stat",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "timeseries",
+      "name": "Time series",
+      "version": ""
+    }
+  ],
   "annotations": {
     "list": [
       {
@@ -1023,8 +1060,6 @@
       "title": "Throughput (Bytes/sec)",
       "type": "timeseries"
     },
-    
-    
     {
       "gridPos": {
         "h": 1,
@@ -1044,7 +1079,9 @@
           },
           "fieldConfig": {
             "defaults": {
-              "color": { "mode": "palette-classic" },
+              "color": {
+                "mode": "palette-classic"
+              },
               "custom": {
                 "axisLabel": "",
                 "axisPlacement": "auto",
@@ -1053,56 +1090,177 @@
                 "pointSize": 5,
                 "showPoints": "never",
                 "spanNulls": false,
-                "thresholdsStyle": { "mode": "off" }
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
               },
               "mappings": [],
-              "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null } ] },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  }
+                ]
+              },
               "unit": "none"
             },
             "overrides": []
           },
-          "gridPos": { "h": 8, "w": 8, "x": 0, "y": 35 },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 0,
+            "y": 35
+          },
           "id": 18,
-          "options": { "legend": { "calcs": [], "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "single" } },
-          "targets": [ { "expr": "apache2_load_1{job=~\"$job\", instance=~\"$instance\"}", "interval": "", "legendFormat": "Load 1m - {{server_name}}", "refId": "A" } ],
+          "options": {
+            "legend": {
+              "calcs": [],
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "single"
+            }
+          },
+          "targets": [
+            {
+              "expr": "apache2_load_1{job=~\"$job\", instance=~\"$instance\"}",
+              "interval": "",
+              "legendFormat": "Load 1m - {{server_name}}",
+              "refId": "A"
+            }
+          ],
           "title": "Load 1m",
           "type": "timeseries"
         },
         {
-          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
           "fieldConfig": {
             "defaults": {
-              "color": { "mode": "palette-classic" },
-              "custom": { "axisLabel": "", "axisPlacement": "auto", "lineInterpolation": "linear", "lineWidth": 1, "pointSize": 5, "showPoints": "never", "spanNulls": false, "thresholdsStyle": { "mode": "off" } },
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "lineInterpolation": "linear",
+                "lineWidth": 1,
+                "pointSize": 5,
+                "showPoints": "never",
+                "spanNulls": false,
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
               "mappings": [],
-              "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null } ] },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  }
+                ]
+              },
               "unit": "none"
             },
             "overrides": []
           },
-          "gridPos": { "h": 8, "w": 8, "x": 8, "y": 35 },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 8,
+            "y": 35
+          },
           "id": 19,
-          "options": { "legend": { "calcs": [], "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "single" } },
-          "targets": [ { "expr": "apache2_load_5{job=~\"$job\", instance=~\"$instance\"}", "interval": "", "legendFormat": "Load 5m - {{server_name}}", "refId": "A" } ],
+          "options": {
+            "legend": {
+              "calcs": [],
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "single"
+            }
+          },
+          "targets": [
+            {
+              "expr": "apache2_load_5{job=~\"$job\", instance=~\"$instance\"}",
+              "interval": "",
+              "legendFormat": "Load 5m - {{server_name}}",
+              "refId": "A"
+            }
+          ],
           "title": "Load 5m",
           "type": "timeseries"
         },
         {
-          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
           "fieldConfig": {
             "defaults": {
-              "color": { "mode": "palette-classic" },
-              "custom": { "axisLabel": "", "axisPlacement": "auto", "lineInterpolation": "linear", "lineWidth": 1, "pointSize": 5, "showPoints": "never", "spanNulls": false, "thresholdsStyle": { "mode": "off" } },
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "lineInterpolation": "linear",
+                "lineWidth": 1,
+                "pointSize": 5,
+                "showPoints": "never",
+                "spanNulls": false,
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
               "mappings": [],
-              "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null } ] },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  }
+                ]
+              },
               "unit": "none"
             },
             "overrides": []
           },
-          "gridPos": { "h": 8, "w": 8, "x": 16, "y": 35 },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 16,
+            "y": 35
+          },
           "id": 20,
-          "options": { "legend": { "calcs": [], "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "single" } },
-          "targets": [ { "expr": "apache2_load_15{job=~\"$job\", instance=~\"$instance\"}", "interval": "", "legendFormat": "Load 15m - {{server_name}}", "refId": "A" } ],
+          "options": {
+            "legend": {
+              "calcs": [],
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "single"
+            }
+          },
+          "targets": [
+            {
+              "expr": "apache2_load_15{job=~\"$job\", instance=~\"$instance\"}",
+              "interval": "",
+              "legendFormat": "Load 15m - {{server_name}}",
+              "refId": "A"
+            }
+          ],
           "title": "Load 15m",
           "type": "timeseries"
         }
@@ -1160,227 +1318,227 @@
         },
         "overrides": []
       },
-          "gridPos": {
-            "h": 1,
-            "w": 24,
-            "x": 0,
-            "y": 16
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 16
+      },
+      "id": 17,
+      "type": "row",
+      "title": "TLS Session",
+      "collapsed": true,
+      "panels": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
           },
-          "id": 17,
-          "type": "row",
-          "title": "TLS Session",
-          "collapsed": true,
-          "panels": [
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "barAlignment": 0,
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "gradientMode": "none",
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "vis": false
+                },
+                "lineInterpolation": "linear",
+                "lineWidth": 1,
+                "pointSize": 5,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "showPoints": "never",
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  }
+                ]
+              },
+              "unit": "percent"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 0,
+            "y": 39
+          },
+          "id": 15,
+          "options": {
+            "legend": {
+              "calcs": [],
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "single"
+            }
+          },
+          "targets": [
             {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "${DS_PROMETHEUS}"
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "color": {
-                    "mode": "palette-classic"
-                  },
-                  "custom": {
-                    "axisLabel": "",
-                    "axisPlacement": "auto",
-                    "barAlignment": 0,
-                    "drawStyle": "line",
-                    "fillOpacity": 10,
-                    "gradientMode": "none",
-                    "hideFrom": {
-                      "legend": false,
-                      "tooltip": false,
-                      "vis": false
-                    },
-                    "lineInterpolation": "linear",
-                    "lineWidth": 1,
-                    "pointSize": 5,
-                    "scaleDistribution": {
-                      "type": "linear"
-                    },
-                    "showPoints": "never",
-                    "spanNulls": false,
-                    "stacking": {
-                      "group": "A",
-                      "mode": "none"
-                    },
-                    "thresholdsStyle": {
-                      "mode": "off"
-                    }
-                  },
-                  "mappings": [],
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "color": "green",
-                        "value": null
-                      }
-                    ]
-                  },
-                  "unit": "percent"
-                },
-                "overrides": []
-              },
-              "gridPos": {
-                "h": 8,
-                "w": 8,
-                "x": 0,
-                "y": 39
-              },
-              "id": 15,
-              "options": {
-                "legend": {
-                  "calcs": [],
-                  "displayMode": "list",
-                  "placement": "bottom"
-                },
-                "tooltip": {
-                  "mode": "single"
-                }
-              },
-              "targets": [
-                {
-                  "expr": "apache2_tls_session_cache_usage_percent{job=~\"$job\", instance=~\"$instance\"}",
-                  "interval": "",
-                  "legendFormat": "Usage - {{server_name}}",
-                  "refId": "A"
-                },
-                {
-                  "expr": "apache2_tls_session_cache_index_usage_percent{job=~\"$job\", instance=~\"$instance\"}",
-                  "interval": "",
-                  "legendFormat": "Index Usage - {{server_name}}",
-                  "refId": "B"
-                }
-              ],
-              "title": "TLS Session Cache Utilization",
-              "type": "timeseries"
+              "expr": "apache2_tls_session_cache_usage_percent{job=~\"$job\", instance=~\"$instance\"}",
+              "interval": "",
+              "legendFormat": "Usage - {{server_name}}",
+              "refId": "A"
             },
             {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "${DS_PROMETHEUS}"
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "color": {
-                    "mode": "palette-classic"
-                  },
-                  "custom": {
-                    "axisLabel": "",
-                    "axisPlacement": "auto",
-                    "barAlignment": 0,
-                    "drawStyle": "line",
-                    "fillOpacity": 10,
-                    "gradientMode": "none",
-                    "hideFrom": {
-                      "legend": false,
-                      "tooltip": false,
-                      "vis": false
-                    },
-                    "lineInterpolation": "linear",
-                    "lineWidth": 1,
-                    "pointSize": 5,
-                    "scaleDistribution": {
-                      "type": "linear"
-                    },
-                    "showPoints": "never",
-                    "spanNulls": false,
-                    "stacking": {
-                      "group": "TLSops",
-                      "mode": "none"
-                    },
-                    "thresholdsStyle": {
-                      "mode": "off"
-                    }
-                  },
-                  "mappings": [],
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "color": "green",
-                        "value": null
-                      }
-                    ]
-                  },
-                  "unit": "ops"
-                },
-                "overrides": []
-              },
-              "gridPos": {
-                "h": 8,
-                "w": 16,
-                "x": 8,
-                "y": 39
-              },
-              "id": 16,
-              "options": {
-                "legend": {
-                  "calcs": [],
-                  "displayMode": "list",
-                  "placement": "bottom"
-                },
-                "tooltip": {
-                  "mode": "single"
-                }
-              },
-              "targets": [
-                {
-                  "expr": "rate(apache2_tls_session_cache_store_total{job=~\"$job\", instance=~\"$instance\"}[5m])",
-                  "interval": "",
-                  "legendFormat": "Store - {{server_name}}",
-                  "refId": "A"
-                },
-                {
-                  "expr": "rate(apache2_tls_session_cache_retrieve_hit_total{job=~\"$job\", instance=~\"$instance\"}[5m])",
-                  "interval": "",
-                  "legendFormat": "Retrieve Hit - {{server_name}}",
-                  "refId": "B"
-                },
-                {
-                  "expr": "rate(apache2_tls_session_cache_retrieve_miss_total{job=~\"$job\", instance=~\"$instance\"}[5m])",
-                  "interval": "",
-                  "legendFormat": "Retrieve Miss - {{server_name}}",
-                  "refId": "C"
-                },
-                {
-                  "expr": "rate(apache2_tls_session_cache_replace_total{job=~\"$job\", instance=~\"$instance\"}[5m])",
-                  "interval": "",
-                  "legendFormat": "Replace - {{server_name}}",
-                  "refId": "D"
-                },
-                {
-                  "expr": "rate(apache2_tls_session_cache_expire_total{job=~\"$job\", instance=~\"$instance\"}[5m])",
-                  "interval": "",
-                  "legendFormat": "Expire - {{server_name}}",
-                  "refId": "E"
-                },
-                {
-                  "expr": "rate(apache2_tls_session_cache_discard_total{job=~\"$job\", instance=~\"$instance\"}[5m])",
-                  "interval": "",
-                  "legendFormat": "Discard - {{server_name}}",
-                  "refId": "F"
-                },
-                {
-                  "expr": "rate(apache2_tls_session_cache_remove_hit_total{job=~\"$job\", instance=~\"$instance\"}[5m])",
-                  "interval": "",
-                  "legendFormat": "Remove Hit - {{server_name}}",
-                  "refId": "G"
-                },
-                {
-                  "expr": "rate(apache2_tls_session_cache_remove_miss_total{job=~\"$job\", instance=~\"$instance\"}[5m])",
-                  "interval": "",
-                  "legendFormat": "Remove Miss - {{server_name}}",
-                  "refId": "H"
-                }
-              ],
-              "title": "TLS Session Cache Operations",
-              "type": "timeseries"
+              "expr": "apache2_tls_session_cache_index_usage_percent{job=~\"$job\", instance=~\"$instance\"}",
+              "interval": "",
+              "legendFormat": "Index Usage - {{server_name}}",
+              "refId": "B"
             }
-          ]
+          ],
+          "title": "TLS Session Cache Utilization",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "barAlignment": 0,
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "gradientMode": "none",
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "vis": false
+                },
+                "lineInterpolation": "linear",
+                "lineWidth": 1,
+                "pointSize": 5,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "showPoints": "never",
+                "spanNulls": false,
+                "stacking": {
+                  "group": "TLSops",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  }
+                ]
+              },
+              "unit": "ops"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 16,
+            "x": 8,
+            "y": 39
+          },
+          "id": 16,
+          "options": {
+            "legend": {
+              "calcs": [],
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "single"
+            }
+          },
+          "targets": [
+            {
+              "expr": "rate(apache2_tls_session_cache_store_total{job=~\"$job\", instance=~\"$instance\"}[5m])",
+              "interval": "",
+              "legendFormat": "Store - {{server_name}}",
+              "refId": "A"
+            },
+            {
+              "expr": "rate(apache2_tls_session_cache_retrieve_hit_total{job=~\"$job\", instance=~\"$instance\"}[5m])",
+              "interval": "",
+              "legendFormat": "Retrieve Hit - {{server_name}}",
+              "refId": "B"
+            },
+            {
+              "expr": "rate(apache2_tls_session_cache_retrieve_miss_total{job=~\"$job\", instance=~\"$instance\"}[5m])",
+              "interval": "",
+              "legendFormat": "Retrieve Miss - {{server_name}}",
+              "refId": "C"
+            },
+            {
+              "expr": "rate(apache2_tls_session_cache_replace_total{job=~\"$job\", instance=~\"$instance\"}[5m])",
+              "interval": "",
+              "legendFormat": "Replace - {{server_name}}",
+              "refId": "D"
+            },
+            {
+              "expr": "rate(apache2_tls_session_cache_expire_total{job=~\"$job\", instance=~\"$instance\"}[5m])",
+              "interval": "",
+              "legendFormat": "Expire - {{server_name}}",
+              "refId": "E"
+            },
+            {
+              "expr": "rate(apache2_tls_session_cache_discard_total{job=~\"$job\", instance=~\"$instance\"}[5m])",
+              "interval": "",
+              "legendFormat": "Discard - {{server_name}}",
+              "refId": "F"
+            },
+            {
+              "expr": "rate(apache2_tls_session_cache_remove_hit_total{job=~\"$job\", instance=~\"$instance\"}[5m])",
+              "interval": "",
+              "legendFormat": "Remove Hit - {{server_name}}",
+              "refId": "G"
+            },
+            {
+              "expr": "rate(apache2_tls_session_cache_remove_miss_total{job=~\"$job\", instance=~\"$instance\"}[5m])",
+              "interval": "",
+              "legendFormat": "Remove Miss - {{server_name}}",
+              "refId": "H"
+            }
+          ],
+          "title": "TLS Session Cache Operations",
+          "type": "timeseries"
         }
+      ]
+    }
   ],
   "refresh": "30s",
   "schemaVersion": 37,
@@ -1393,24 +1551,6 @@
   ],
   "templating": {
     "list": [
-      {
-        "current": {
-          "selected": false,
-          "text": "Prometheus",
-          "value": "Prometheus"
-        },
-        "hide": 0,
-        "includeAll": false,
-        "label": "Datasource",
-        "multi": false,
-        "name": "DS_PROMETHEUS",
-        "options": [],
-        "query": "prometheus",
-        "refresh": 1,
-        "regex": "",
-        "skipUrlSync": false,
-        "type": "datasource"
-      },
       {
         "current": {
           "selected": false,
