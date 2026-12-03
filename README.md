@@ -28,7 +28,7 @@ docker run -d --name apache2-exporter --restart unless-stopped \
   --network host --read-only --cap-drop ALL \
   -e APACHE_STATUS_URL='http://127.0.0.1/server-status?auto' \
   -e LISTEN_ADDRESS=127.0.0.1 \
-  ghcr.io/itefix/prometheus-apache2-exporter:1.0.0
+  ghcr.io/itefix/prometheus-apache2-exporter:1.0.1
 ```
 
 Check `http://127.0.0.1:9117/metrics` and `http://127.0.0.1:9117/health`. View logs with `docker logs -f apache2-exporter`.
